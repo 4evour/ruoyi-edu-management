@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.EduMajorMapper">
+
+    <resultMap type="EduMajor" id="EduMajorResult">
+        <id     property="majorId"            column="major_id"             />
+        <result property="majorCode"          column="major_code"           />
+        <result property="majorName"          column="major_name"           />
+        <result property="collegeId"          column="college_id"           />
+        <result property="collegeName"        column="college_name"         />
+        <result property="manager"            column="manager"              />
+        <result property="educationLevel"     column="education_level"      />
+        <result property="lengthOfSchooling"  column="length_of_schooling"  />
+        <result property="status"             column="status"               />
+        <result property="createBy"           column="create_by"            />
+        <result property="createTime"         column="create_time"          />
+        <result property="updateBy"           column="update_by"            />
+        <result property="updateTime"         column="update_time"          />
+        <result property="remark"             column="remark"               />
+    </resultMap>
+
+    <sql id="selectMajorVo">
+        select m.major_id, m.major_code, m.major_name, m.college_id, c.college_name,
+               m.manager, m.education_level, m.length_of_schooling, m.status,
+               m.create_by, m.create_time, m.update_by, m.update_time, m.remark
+        from edu_major m
+            left join edu_college c on c.college_id = m.college_id
+    </sql>
+
+    <select id="selectMajorList" parameterType="EduMajor" resultMap="EduMajorResult">
+        <include refid="selectMajorVo"/>
+        <where>
+            <if test="majorCode != null and majorCode != ''">
+                and m.major_code like concat('%', #{majorCode}, '%')
+            </if>
+            <if test="majorName != null and majorName != ''">
+                and m.major_name like concat('%', #{majorName}, '%')
+            </if>
+            <if test="collegeId != null">
+                and m.college_id = #{collegeId}
+            </if>
+            <if test="status != null and status != ''">
+                and m.status = #{status}
+            </if>
+        </where>
+        order by m.major_code
+    </select>
+
+    <select id="selectMajorById" parameterType="Long" resultMap="EduMajorResult">
+        <include refid="selectMajorVo"/>
+        where m.major_id = #{majorId}
+    </select>
+
+    <select id="checkMajorCodeUnique" parameterType="String" resultMap="EduMajorResult">
+        <include refid="selectMajorVo"/>
+        where m.major_code = #{majorCode} limit 1
+    </select>
+
+    <insert id="insertMajor" parameterType="EduMajor" useGeneratedKeys="true" keyProperty="majorId">
+        insert into edu_major(
+            major_code, major_name, college_id, manager, education_level,
+            length_of_schooling, status, create_by, create_time, remark
+        ) values (
+            #{majorCode}, #{majorName}, #{collegeId}, #{manager}, #{educationLevel},
+            #{lengthOfSchooling}, #{status}, #{createBy}, sysdate(), #{remark}
+        )
+    </insert>
+
+    <update id="updateMajor" parameterType="EduMajor">
+        update edu_major
+        <set>
+            <if test="majorCode != null and majorCode != ''">major_code = #{majorCode},</if>
+            <if test="majorName != null and majorName != ''">major_name = #{majorName},</if>
+            <if test="collegeId != null">college_id = #{collegeId},</if>
+            <if test="manager != null">manager = #{manager},</if>
+            <if test="educationLevel != null">education_level = #{educationLevel},</if>
+            <if test="lengthOfSchooling != null">length_of_schooling = #{lengthOfSchooling},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where major_id = #{majorId}
+    </update>
+
+    <delete id="deleteMajorByIds" parameterType="Long">
+        delete from edu_major where major_id in
+        <foreach collection="array" item="majorId" open="(" separator="," close=")">
+            #{majorId}
+        </foreach>
+    </delete>
+
+    <select id="countClassByMajorId" parameterType="Long" resultType="int">
+        select count(1) from edu_class where major_id = #{majorId}
+    </select>
+
+    <select id="countStudentByMajorId" parameterType="Long" resultType="int">
+        select count(1) from edu_student where major_id = #{majorId}
+    </select>
+</mapper>

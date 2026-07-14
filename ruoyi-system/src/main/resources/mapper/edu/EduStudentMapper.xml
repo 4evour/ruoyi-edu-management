@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.EduStudentMapper">
+
+    <resultMap type="EduStudent" id="EduStudentResult">
+        <id     property="studentId"       column="student_id"       />
+        <result property="studentCode"     column="student_code"     />
+        <result property="studentName"     column="student_name"     />
+        <result property="sex"             column="sex"              />
+        <result property="collegeId"       column="college_id"       />
+        <result property="majorId"         column="major_id"         />
+        <result property="classId"         column="class_id"         />
+        <result property="collegeName"     column="college_name"     />
+        <result property="majorName"       column="major_name"       />
+        <result property="className"       column="class_name"       />
+        <result property="enrollmentYear"  column="enrollment_year"  />
+        <result property="phone"           column="phone"            />
+        <result property="address"         column="address"          />
+        <result property="schoolStatus"    column="school_status"    />
+        <result property="status"          column="status"           />
+        <result property="createBy"        column="create_by"        />
+        <result property="createTime"      column="create_time"      />
+        <result property="updateBy"        column="update_by"        />
+        <result property="updateTime"      column="update_time"      />
+        <result property="remark"          column="remark"           />
+    </resultMap>
+
+    <sql id="selectStudentVo">
+        select s.student_id, s.student_code, s.student_name, s.sex, s.college_id,
+               s.major_id, s.class_id, c.college_name, m.major_name, cl.class_name,
+               s.enrollment_year, s.phone, s.address, s.school_status, s.status,
+               s.create_by, s.create_time, s.update_by, s.update_time, s.remark
+        from edu_student s
+            left join edu_college c on c.college_id = s.college_id
+            left join edu_major m on m.major_id = s.major_id
+            left join edu_class cl on cl.class_id = s.class_id
+    </sql>
+
+    <select id="selectStudentList" parameterType="EduStudent" resultMap="EduStudentResult">
+        <include refid="selectStudentVo"/>
+        <where>
+            <if test="studentCode != null and studentCode != ''">
+                and s.student_code like concat('%', #{studentCode}, '%')
+            </if>
+            <if test="studentName != null and studentName != ''">
+                and s.student_name like concat('%', #{studentName}, '%')
+            </if>
+            <if test="collegeId != null">
+                and s.college_id = #{collegeId}
+            </if>
+            <if test="majorId != null">
+                and s.major_id = #{majorId}
+            </if>
+            <if test="classId != null">
+                and s.class_id = #{classId}
+            </if>
+            <if test="schoolStatus != null and schoolStatus != ''">
+                and s.school_status = #{schoolStatus}
+            </if>
+            <if test="status != null and status != ''">
+                and s.status = #{status}
+            </if>
+        </where>
+        order by s.student_code
+    </select>
+
+    <select id="selectStudentById" parameterType="Long" resultMap="EduStudentResult">
+        <include refid="selectStudentVo"/>
+        where s.student_id = #{studentId}
+    </select>
+
+    <select id="checkStudentCodeUnique" parameterType="String" resultMap="EduStudentResult">
+        <include refid="selectStudentVo"/>
+        where s.student_code = #{studentCode} limit 1
+    </select>
+
+    <insert id="insertStudent" parameterType="EduStudent" useGeneratedKeys="true" keyProperty="studentId">
+        insert into edu_student(
+            student_code, student_name, sex, college_id, major_id, class_id,
+            enrollment_year, phone, address, school_status, status, create_by,
+            create_time, remark
+        ) values (
+            #{studentCode}, #{studentName}, #{sex}, #{collegeId}, #{majorId}, #{classId},
+            #{enrollmentYear}, #{phone}, #{address}, #{schoolStatus}, #{status}, #{createBy},
+            sysdate(), #{remark}
+        )
+    </insert>
+
+    <update id="updateStudent" parameterType="EduStudent">
+        update edu_student
+        <set>
+            <if test="studentCode != null and studentCode != ''">student_code = #{studentCode},</if>
+            <if test="studentName != null and studentName != ''">student_name = #{studentName},</if>
+            <if test="sex != null">sex = #{sex},</if>
+            <if test="collegeId != null">college_id = #{collegeId},</if>
+            <if test="majorId != null">major_id = #{majorId},</if>
+            <if test="classId != null">class_id = #{classId},</if>
+            <if test="enrollmentYear != null">enrollment_year = #{enrollmentYear},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="schoolStatus != null">school_status = #{schoolStatus},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where student_id = #{studentId}
+    </update>
+
+    <delete id="deleteStudentByIds" parameterType="Long">
+        delete from edu_student where student_id in
+        <foreach collection="array" item="studentId" open="(" separator="," close=")">
+            #{studentId}
+        </foreach>
+    </delete>
+</mapper>

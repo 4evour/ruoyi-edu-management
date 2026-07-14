@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.EduBaseOptionMapper">
+
+    <resultMap type="EduCollege" id="EduCollegeResult">
+        <id     property="collegeId"    column="college_id"    />
+        <result property="collegeCode"  column="college_code"  />
+        <result property="collegeName"  column="college_name"  />
+        <result property="status"       column="status"        />
+    </resultMap>
+
+    <resultMap type="EduMajor" id="EduMajorResult">
+        <id     property="majorId"      column="major_id"      />
+        <result property="majorCode"    column="major_code"    />
+        <result property="majorName"    column="major_name"    />
+        <result property="collegeId"    column="college_id"    />
+        <result property="collegeName"  column="college_name"  />
+        <result property="status"       column="status"        />
+    </resultMap>
+
+    <resultMap type="EduClass" id="EduClassResult">
+        <id     property="classId"      column="class_id"      />
+        <result property="classCode"    column="class_code"    />
+        <result property="className"    column="class_name"    />
+        <result property="collegeId"    column="college_id"    />
+        <result property="majorId"      column="major_id"      />
+        <result property="grade"        column="grade"         />
+        <result property="collegeName"  column="college_name"  />
+        <result property="majorName"    column="major_name"    />
+        <result property="status"       column="status"        />
+    </resultMap>
+
+    <resultMap type="EduTeacher" id="EduTeacherResult">
+        <id     property="teacherId"    column="teacher_id"    />
+        <result property="teacherCode"  column="teacher_code"  />
+        <result property="teacherName"  column="teacher_name"  />
+        <result property="collegeId"    column="college_id"    />
+        <result property="status"       column="status"        />
+    </resultMap>
+
+    <select id="selectCollegeOptions" resultMap="EduCollegeResult">
+        select college_id, college_code, college_name, status
+        from edu_college
+        where status = '0'
+        order by college_code
+    </select>
+
+    <select id="selectMajorOptions" resultMap="EduMajorResult">
+        select m.major_id, m.major_code, m.major_name, m.college_id, c.college_name, m.status
+        from edu_major m
+            left join edu_college c on c.college_id = m.college_id
+        where m.status = '0'
+        <if test="collegeId != null">
+            and m.college_id = #{collegeId}
+        </if>
+        order by m.major_code
+    </select>
+
+    <select id="selectClassOptions" resultMap="EduClassResult">
+        select cl.class_id, cl.class_code, cl.class_name, cl.college_id, cl.major_id, cl.grade,
+               c.college_name, m.major_name, cl.status
+        from edu_class cl
+            left join edu_college c on c.college_id = cl.college_id
+            left join edu_major m on m.major_id = cl.major_id
+        where cl.status = '0'
+        <if test="majorId != null">
+            and cl.major_id = #{majorId}
+        </if>
+        order by cl.class_code
+    </select>
+
+    <select id="selectTeacherOptions" resultMap="EduTeacherResult">
+        select teacher_id, teacher_code, teacher_name, college_id, status
+        from edu_teacher
+        where status = '0'
+        <if test="collegeId != null">
+            and college_id = #{collegeId}
+        </if>
+        order by teacher_code
+    </select>
+</mapper>

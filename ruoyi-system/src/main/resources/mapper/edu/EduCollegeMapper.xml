@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.EduCollegeMapper">
+
+    <resultMap type="EduCollege" id="EduCollegeResult">
+        <id     property="collegeId"    column="college_id"    />
+        <result property="collegeCode"  column="college_code"  />
+        <result property="collegeName"  column="college_name"  />
+        <result property="shortName"    column="short_name"    />
+        <result property="leader"       column="leader"        />
+        <result property="phone"        column="phone"         />
+        <result property="address"      column="address"       />
+        <result property="status"       column="status"        />
+        <result property="createBy"     column="create_by"     />
+        <result property="createTime"   column="create_time"   />
+        <result property="updateBy"     column="update_by"     />
+        <result property="updateTime"   column="update_time"   />
+        <result property="remark"       column="remark"        />
+    </resultMap>
+
+    <sql id="selectCollegeVo">
+        select college_id, college_code, college_name, short_name, leader, phone,
+               address, status, create_by, create_time, update_by, update_time, remark
+        from edu_college
+    </sql>
+
+    <select id="selectCollegeList" parameterType="EduCollege" resultMap="EduCollegeResult">
+        <include refid="selectCollegeVo"/>
+        <where>
+            <if test="collegeCode != null and collegeCode != ''">
+                and college_code like concat('%', #{collegeCode}, '%')
+            </if>
+            <if test="collegeName != null and collegeName != ''">
+                and college_name like concat('%', #{collegeName}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+        </where>
+        order by college_code
+    </select>
+
+    <select id="selectCollegeById" parameterType="Long" resultMap="EduCollegeResult">
+        <include refid="selectCollegeVo"/>
+        where college_id = #{collegeId}
+    </select>
+
+    <select id="checkCollegeCodeUnique" parameterType="String" resultMap="EduCollegeResult">
+        <include refid="selectCollegeVo"/>
+        where college_code = #{collegeCode} limit 1
+    </select>
+
+    <select id="checkCollegeNameUnique" parameterType="String" resultMap="EduCollegeResult">
+        <include refid="selectCollegeVo"/>
+        where college_name = #{collegeName} limit 1
+    </select>
+
+    <insert id="insertCollege" parameterType="EduCollege" useGeneratedKeys="true" keyProperty="collegeId">
+        insert into edu_college(
+            college_code, college_name, short_name, leader, phone, address,
+            status, create_by, create_time, remark
+        ) values (
+            #{collegeCode}, #{collegeName}, #{shortName}, #{leader}, #{phone}, #{address},
+            #{status}, #{createBy}, sysdate(), #{remark}
+        )
+    </insert>
+
+    <update id="updateCollege" parameterType="EduCollege">
+        update edu_college
+        <set>
+            <if test="collegeCode != null and collegeCode != ''">college_code = #{collegeCode},</if>
+            <if test="collegeName != null and collegeName != ''">college_name = #{collegeName},</if>
+            <if test="shortName != null">short_name = #{shortName},</if>
+            <if test="leader != null">leader = #{leader},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where college_id = #{collegeId}
+    </update>
+
+    <delete id="deleteCollegeByIds" parameterType="Long">
+        delete from edu_college where college_id in
+        <foreach collection="array" item="collegeId" open="(" separator="," close=")">
+            #{collegeId}
+        </foreach>
+    </delete>
+
+    <select id="countMajorByCollegeId" parameterType="Long" resultType="int">
+        select count(1) from edu_major where college_id = #{collegeId}
+    </select>
+
+    <select id="countClassByCollegeId" parameterType="Long" resultType="int">
+        select count(1) from edu_class where college_id = #{collegeId}
+    </select>
+
+    <select id="countTeacherByCollegeId" parameterType="Long" resultType="int">
+        select count(1) from edu_teacher where college_id = #{collegeId}
+    </select>
+
+    <select id="countStudentByCollegeId" parameterType="Long" resultType="int">
+        select count(1) from edu_student where college_id = #{collegeId}
+    </select>
+</mapper>
